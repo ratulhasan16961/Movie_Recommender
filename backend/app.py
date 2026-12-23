@@ -96,7 +96,8 @@ def similar_movies():
     query = request.args.get("query", "").strip()
     if not query:
         return jsonify({"error": "No search query provided"}), 400
-
+    if len(query) > 100:
+        return jsonify({"error": "Search query is too long"}), 400
     common_genres = ["Action", "Adventure", "Animation", "Comedy", "Crime", "Documentary", 
                      "Drama", "Family", "Fantasy", "History", "Horror", "Music", "Mystery", 
                      "Romance", "Science Fiction", "Sci-Fi", "TV Movie", "Thriller", "War", "Western"]
