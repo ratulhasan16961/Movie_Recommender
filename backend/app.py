@@ -9,6 +9,12 @@ from flask_cors import CORS
 app = Flask(__name__)
 CORS(app)
 
+COMMON_GENRES = ["Action", "Adventure", "Animation", "Comedy", "Crime", "Documentary",
+                 "Drama", "Family", "Fantasy", "History", "Horror", "Music", "Mystery",
+                 "Romance", "Science Fiction", "Sci-Fi", "TV Movie", "Thriller", "War", "Western"]
+
+TMDB_API_KEY = os.environ.get("TMDB_API_KEY", ""
+
 TMDB_API_KEY = "e9de252897a989bf2e546cd0112ba44f"
 
 BASE_DIR = os.path.dirname(os.path.abspath(__file__))
@@ -98,15 +104,13 @@ def similar_movies():
         return jsonify({"error": "No search query provided"}), 400
     if len(query) > 100:
         return jsonify({"error": "Search query is too long"}), 400
-    common_genres = ["Action", "Adventure", "Animation", "Comedy", "Crime", "Documentary", 
-                     "Drama", "Family", "Fantasy", "History", "Horror", "Music", "Mystery", 
-                     "Romance", "Science Fiction", "Sci-Fi", "TV Movie", "Thriller", "War", "Western"]
     
-    is_genre_search = any(g.lower() in query.lower() for g in common_genres)
+    
+    is_genre_search = any(g.lower() in query.lower() for g in COMMON_GENRES)
     result = []
     
     if is_genre_search:
-        matched_genre = next((g for g in common_genres if g.lower() in query.lower()), None)
+        matched_genre = next((g for g in COMMON_GENRES if g.lower() in query.lower()), None)
         genre_movies = movies_df[movies_df['genres'].str.contains(matched_genre, case=False, na=False)]
         candidates = genre_movies['movieId'].tolist()
         predictions = [(mid, model.predict(uid=1, iid=mid).est) for mid in candidates]
